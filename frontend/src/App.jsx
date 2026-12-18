@@ -3,6 +3,7 @@ import { Link, Route, Routes } from 'react-router-dom'
 import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, StatusBadge } from './components/ui'
 import { AdminLayout, RestaurantLayout, StudentLayout } from './layouts'
 import { DesignSystemPage } from './pages/DesignSystemPage'
+import { ResearchPage } from './pages/ResearchPage'
 
 function RoleLandingPage() {
   const portals = [
@@ -269,11 +270,7 @@ export default function App() {
         path="/research"
         element={
           <StudentLayout>
-            <WorkspacePlaceholder
-              title="Campus Research & Validation"
-              subtitle="Layer 3 will implement the student survey, interview guide, and research dashboard."
-              status="in_review"
-            />
+            <ResearchPage />
           </StudentLayout>
         }
       />

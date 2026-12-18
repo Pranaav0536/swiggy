@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 
 const ROLE_LINKS = [
   { label: 'Student', to: '/student' },
+  { label: 'Research', to: '/research' },
   { label: 'Restaurant', to: '/restaurant' },
   { label: 'Admin', to: '/admin' },
   { label: 'UI System', to: '/design-system' },
