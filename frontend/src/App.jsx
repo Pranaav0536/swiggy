@@ -4,6 +4,9 @@ import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Stat
 import { AdminLayout, RestaurantLayout, StudentLayout } from './layouts'
 import { DesignSystemPage } from './pages/DesignSystemPage'
 import { ResearchPage } from './pages/ResearchPage'
+import { StudentComplaintsPage } from './pages/StudentComplaintsPage'
+import { StudentDiscoverPage } from './pages/StudentDiscoverPage'
+import { StudentRestaurantDetailPage } from './pages/StudentRestaurantDetailPage'
 
 function RoleLandingPage() {
   const portals = [
@@ -128,26 +131,9 @@ export default function App() {
       />
 
       <Route path="/student" element={<StudentLayout />}>
-        <Route
-          index
-          element={
-            <WorkspacePlaceholder
-              title="Student Restaurant Discovery"
-              subtitle="Layer 4 will implement affordable meal discovery, FoodTrust transparency panels, and complaint submission."
-              status="verified"
-            />
-          }
-        />
-        <Route
-          path="complaints"
-          element={
-            <WorkspacePlaceholder
-              title="Student Complaint Tracking"
-              subtitle="Track submitted food-quality complaints and resolution updates."
-              status="in_review"
-            />
-          }
-        />
+        <Route index element={<StudentDiscoverPage />} />
+        <Route path="restaurants/:id" element={<StudentRestaurantDetailPage />} />
+        <Route path="complaints" element={<StudentComplaintsPage />} />
       </Route>
 
       <Route path="/restaurant" element={<RestaurantLayout />}>
