@@ -22,6 +22,12 @@ from app.db.models import (
 )
 from app.routers.restaurants import resolve_restaurant
 from app.schemas.foodtrust import RestaurantResponseCreate
+from app.services.ai_intelligence import (
+    classify_complaint,
+    detect_recurring_issues,
+    find_similar_complaints,
+    recommend_priority,
+)
 
 router = APIRouter(prefix="/complaints", tags=["Complaints"])
 settings = get_settings()
@@ -162,22 +168,68 @@ async def create_complaint(
             )
         )
 
-    # Baseline AI analysis record (upgraded to full NLP/similarity pipeline in Layer 6)
+    # Run AI Food Quality Intelligence pipeline (advisory triage only)
+    existing_for_rest = (
+        db.query(Complaint)
+        .filter(Complaint.restaurant_id == rest.id, Complaint.id != cmp.id)
+        .all()
+    )
+    existing_dicts = [
+        {
+            "complaint_code": c.complaint_code,
+            "category": c.category,
+            "description": c.description,
+        }
+        for c in existing_for_rest
+    ]
+    nlp_result = classify_complaint(description)
+    similar = find_similar_complaints(description, existing_dicts)
+    recurring_count = 1 + sum(
+        1 for c in existing_for_rest if c.category == nlp_result["predicted_category"]
+    )
+    priority, priority_reason = recommend_priority(
+        nlp_result["predicted_category"],
+        has_evidence=bool(photo and photo.filename),
+        recurring_count=recurring_count,
+    )
+
     db.add(
         AIAnalysis(
             complaint_id=cmp.id,
-            predicted_category=category,
-            confidence=0.75,
-            explanation="Initial triage recorded; Layer 6 NLP pipeline provides full explanation.",
-            similar_complaint_ids_json="[]",
-            priority_recommendation="high"
-            if category in {"FOREIGN_OBJECT", "SUSPECTED_HYGIENE"}
-            else "medium",
+            predicted_category=nlp_result["predicted_category"],
+            confidence=nlp_result["confidence"],
+            explanation=f"{nlp_result['explanation']} {priority_reason}",
+            similar_complaint_ids_json=json.dumps(similar),
+            priority_recommendation=priority,
         )
     )
     db.commit()
     db.refresh(cmp)
     return serialize_complaint(cmp)
+
+
+@router.get("/analytics/recurring")
+def get_recurring_issue_alerts(
+    restaurant_id: Optional[str] = None,
+    window_days: int = 30,
+    db: Session = Depends(get_db),
+) -> list[dict]:
+    """Return AI-detected recurring complaint alerts by restaurant and category."""
+    query = db.query(Complaint)
+    if restaurant_id:
+        rest = resolve_restaurant(db, restaurant_id)
+        query = query.filter(Complaint.restaurant_id == rest.id)
+
+    complaints_data = [
+        {
+            "restaurant_id": c.restaurant.slug if c.restaurant else str(c.restaurant_id),
+            "restaurant_name": c.restaurant.name if c.restaurant else "Unknown",
+            "category": c.category,
+            "created_at": c.created_at,
+        }
+        for c in query.all()
+    ]
+    return detect_recurring_issues(complaints_data, window_days=window_days)
 
 
 @router.get("/{id_or_code}")
