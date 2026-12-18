@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ArrowLeft, Clock, MapPin, ShoppingBag, Star } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
+import { fetchRestaurantById } from '../api/client'
 import { FoodTrustPanel } from '../components/student/FoodTrustPanel'
 import {
   Button,
@@ -11,14 +12,30 @@ import {
   CardTitle,
   Notification,
 } from '../components/ui'
-import { RESTAURANTS } from '../data/studentMockData'
+import { RESTAURANTS as FALLBACK_RESTAURANTS } from '../data/studentMockData'
 
 const ORDERS_STORAGE_KEY = 'foodtrust_student_orders_v1'
 
 export function StudentRestaurantDetailPage() {
   const { id } = useParams()
-  const restaurant = RESTAURANTS.find((r) => r.id === id)
+  const [restaurant, setRestaurant] = useState(
+    () => FALLBACK_RESTAURANTS.find((r) => r.id === id) || null,
+  )
   const [recentOrder, setRecentOrder] = useState(null)
+
+  useEffect(() => {
+    let active = true
+    fetchRestaurantById(id)
+      .then((data) => {
+        if (active && data) setRestaurant(data)
+      })
+      .catch(() => {
+        // Fallback to local dataset when backend is offline
+      })
+    return () => {
+      active = false
+    }
+  }, [id])
 
   if (!restaurant) {
     return (

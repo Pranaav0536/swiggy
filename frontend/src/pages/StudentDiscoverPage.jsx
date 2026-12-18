@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Clock, MapPin, Search, ShieldCheck, Star } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { fetchRestaurants } from '../api/client'
 import { Button, Card, CardContent, Input, StatusBadge } from '../components/ui'
-import { RESTAURANTS } from '../data/studentMockData'
+import { RESTAURANTS as FALLBACK_RESTAURANTS } from '../data/studentMockData'
 
 const BUDGET_FILTERS = [
   { id: 'all', label: 'All Budgets', maxPrice: Infinity },
@@ -11,15 +12,32 @@ const BUDGET_FILTERS = [
 ]
 
 export function StudentDiscoverPage() {
+  const [restaurants, setRestaurants] = useState(FALLBACK_RESTAURANTS)
   const [query, setQuery] = useState('')
   const [budgetFilter, setBudgetFilter] = useState('all')
   const [verifiedOnly, setVerifiedOnly] = useState(false)
+
+  useEffect(() => {
+    let active = true
+    fetchRestaurants()
+      .then((data) => {
+        if (active && Array.isArray(data) && data.length > 0) {
+          setRestaurants(data)
+        }
+      })
+      .catch(() => {
+        // Fallback to local dataset when backend is offline
+      })
+    return () => {
+      active = false
+    }
+  }, [])
 
   const filtered = useMemo(() => {
     const budget = BUDGET_FILTERS.find((b) => b.id === budgetFilter) || BUDGET_FILTERS[0]
     const q = query.trim().toLowerCase()
 
-    return RESTAURANTS.filter((r) => {
+    return restaurants.filter((r) => {
       const matchesQuery =
         !q ||
         r.name.toLowerCase().includes(q) ||
@@ -29,7 +47,7 @@ export function StudentDiscoverPage() {
       const matchesVerified = !verifiedOnly || r.fssaiStatus === 'verified'
       return matchesQuery && matchesBudget && matchesVerified
     })
-  }, [query, budgetFilter, verifiedOnly])
+  }, [restaurants, query, budgetFilter, verifiedOnly])
 
   return (
     <div className="space-y-8">

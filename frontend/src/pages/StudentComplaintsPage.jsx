@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ArrowLeft, Camera, CheckCircle2, ClipboardList, Send } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
+import { fetchComplaints, fetchRestaurants, submitComplaintForm } from '../api/client'
 import {
   Button,
   Card,
@@ -16,7 +17,7 @@ import {
 import {
   COMPLAINT_CATEGORIES,
   INITIAL_COMPLAINTS,
-  RESTAURANTS,
+  RESTAURANTS as FALLBACK_RESTAURANTS,
 } from '../data/studentMockData'
 
 const COMPLAINTS_STORAGE_KEY = 'foodtrust_student_complaints_v1'
@@ -44,17 +45,36 @@ function loadRecentOrders() {
 
 export function StudentComplaintsPage() {
   const [searchParams] = useSearchParams()
-  const preselectedRest = searchParams.get('restaurantId') || RESTAURANTS[0].id
+  const preselectedRest = searchParams.get('restaurantId') || FALLBACK_RESTAURANTS[0].id
 
+  const [restaurants, setRestaurants] = useState(FALLBACK_RESTAURANTS)
   const [complaints, setComplaints] = useState(loadComplaints)
   const [recentOrders] = useState(loadRecentOrders)
   const [restaurantId, setRestaurantId] = useState(preselectedRest)
   const [orderId, setOrderId] = useState('')
   const [category, setCategory] = useState('FOOD_QUALITY')
   const [description, setDescription] = useState('')
+  const [photoFile, setPhotoFile] = useState(null)
   const [photoPreview, setPhotoPreview] = useState(null)
   const [photoName, setPhotoName] = useState('')
   const [banner, setBanner] = useState(null)
+
+  useEffect(() => {
+    let active = true
+    fetchRestaurants()
+      .then((data) => {
+        if (active && Array.isArray(data) && data.length > 0) setRestaurants(data)
+      })
+      .catch(() => {})
+    fetchComplaints()
+      .then((data) => {
+        if (active && Array.isArray(data) && data.length > 0) setComplaints(data)
+      })
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [])
 
   useEffect(() => {
     try {
@@ -67,13 +87,14 @@ export function StudentComplaintsPage() {
   function handlePhotoChange(e) {
     const file = e.target.files?.[0]
     if (!file) return
+    setPhotoFile(file)
     setPhotoName(file.name)
     const reader = new FileReader()
     reader.onload = (ev) => setPhotoPreview(ev.target?.result || null)
     reader.readAsDataURL(file)
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault()
     if (!orderId.trim() || !description.trim()) {
       setBanner({
@@ -84,33 +105,45 @@ export function StudentComplaintsPage() {
       return
     }
 
-    const rest = RESTAURANTS.find((r) => r.id === restaurantId)
-    const newComplaint = {
-      id: `CMP-2026-${Math.floor(1100 + Math.random() * 8900)}`,
-      restaurantId,
-      restaurantName: rest?.name || 'Unknown Restaurant',
-      orderId: orderId.trim().toUpperCase(),
-      category,
-      description: description.trim(),
-      photoName: photoName || null,
-      status: 'pending',
-      createdAt: new Date().toISOString(),
-      updates: [
-        {
-          date: new Date().toISOString().slice(0, 10),
-          note: 'Complaint submitted and queued for FoodTrust AI triage & human review.',
-        },
-      ],
+    let createdComplaint
+    try {
+      createdComplaint = await submitComplaintForm({
+        restaurantId,
+        orderId: orderId.trim().toUpperCase(),
+        category,
+        description: description.trim(),
+        photoFile,
+      })
+    } catch {
+      const rest = restaurants.find((r) => r.id === restaurantId)
+      createdComplaint = {
+        id: `CMP-2026-${Math.floor(1100 + Math.random() * 8900)}`,
+        restaurantId,
+        restaurantName: rest?.name || 'Unknown Restaurant',
+        orderId: orderId.trim().toUpperCase(),
+        category,
+        description: description.trim(),
+        photoName: photoName || null,
+        status: 'pending',
+        createdAt: new Date().toISOString(),
+        updates: [
+          {
+            date: new Date().toISOString().slice(0, 10),
+            note: 'Complaint submitted locally (backend offline).',
+          },
+        ],
+      }
     }
 
-    setComplaints((prev) => [newComplaint, ...prev])
+    setComplaints((prev) => [createdComplaint, ...prev])
     setOrderId('')
     setDescription('')
+    setPhotoFile(null)
     setPhotoPreview(null)
     setPhotoName('')
     setBanner({
       type: 'success',
-      title: `Complaint Submitted (${newComplaint.id})`,
+      title: `Complaint Submitted (${createdComplaint.id})`,
       message: 'Your report is now visible in the Complaint Tracking list below.',
     })
   }
@@ -159,7 +192,7 @@ export function StudentComplaintsPage() {
                   label="Restaurant"
                   value={restaurantId}
                   onChange={(e) => setRestaurantId(e.target.value)}
-                  options={RESTAURANTS.map((r) => ({ value: r.id, label: r.name }))}
+                  options={restaurants.map((r) => ({ value: r.id, label: r.name }))}
                 />
 
                 <div>

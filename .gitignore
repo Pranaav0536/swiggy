@@ -28,6 +28,8 @@ frontend/.vite/
 # Uploads & Private Evidence
 backend/uploads/
 uploads/
+*.db
+*.sqlite3
 
 # OS & Editor
 .DS_Store
