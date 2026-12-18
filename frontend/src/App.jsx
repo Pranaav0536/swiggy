@@ -3,6 +3,7 @@ import { Link, Route, Routes } from 'react-router-dom'
 import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, StatusBadge } from './components/ui'
 import { AdminLayout, RestaurantLayout, StudentLayout } from './layouts'
 import { AdminDashboardPage } from './pages/AdminDashboardPage'
+import { AdminMcpPage } from './pages/AdminMcpPage'
 import { DesignSystemPage } from './pages/DesignSystemPage'
 import { ResearchPage } from './pages/ResearchPage'
 import { RestaurantDashboardPage } from './pages/RestaurantDashboardPage'
@@ -164,16 +165,7 @@ export default function App() {
             />
           }
         />
-        <Route
-          path="mcp"
-          element={
-            <WorkspacePlaceholder
-              title="Swiggy MCP Integration"
-              subtitle="Layer 9 will integrate available Swiggy MCP capabilities."
-              status="unable_to_verify"
-            />
-          }
-        />
+        <Route path="mcp" element={<AdminMcpPage />} />
       </Route>
 
       <Route

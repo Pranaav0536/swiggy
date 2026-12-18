@@ -9,7 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import get_settings
 from app.db.database import Base, SessionLocal, engine
 from app.db.seed import seed_database
-from app.routers import actions_and_admin, auth, complaints, restaurants
+from app.routers import actions_and_admin, auth, complaints, mcp, restaurants
 
 settings = get_settings()
 
@@ -48,6 +48,7 @@ app.include_router(auth.router, prefix=settings.api_prefix)
 app.include_router(restaurants.router, prefix=settings.api_prefix)
 app.include_router(complaints.router, prefix=settings.api_prefix)
 app.include_router(actions_and_admin.router, prefix=settings.api_prefix)
+app.include_router(mcp.router, prefix=settings.api_prefix)
 
 
 @app.get("/", tags=["Root"])
