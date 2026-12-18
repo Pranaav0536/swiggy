@@ -1,132 +1,282 @@
-import { useEffect, useState } from 'react'
+import { ArrowRight, BarChart3, BookOpen, Shield, ShieldCheck, Store } from 'lucide-react'
 import { Link, Route, Routes } from 'react-router-dom'
+import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, StatusBadge } from './components/ui'
+import { AdminLayout, RestaurantLayout, StudentLayout } from './layouts'
+import { DesignSystemPage } from './pages/DesignSystemPage'
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000'
-
-function HomePage() {
-  const [health, setHealth] = useState({ status: 'checking', data: null, error: null })
-
-  useEffect(() => {
-    let active = true
-    fetch(`${API_BASE_URL}/api/health`)
-      .then(async (res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`)
-        return res.json()
-      })
-      .then((data) => {
-        if (active) setHealth({ status: 'connected', data, error: null })
-      })
-      .catch((err) => {
-        if (active) setHealth({ status: 'offline', data: null, error: err.message })
-      })
-    return () => {
-      active = false
-    }
-  }, [])
+function RoleLandingPage() {
+  const portals = [
+    {
+      title: 'Student Experience',
+      description: 'Discover affordable campus restaurants, view FoodTrust safety info, and track complaints.',
+      to: '/student',
+      icon: ShieldCheck,
+      badge: 'Consumer App',
+      accent: 'bg-[#FFE9D6] text-[#FC8019]',
+    },
+    {
+      title: 'Restaurant Partner Portal',
+      description: 'Monitor recurring quality alerts, respond to feedback, and upload corrective-action evidence.',
+      to: '/restaurant',
+      icon: Store,
+      badge: 'Partner SaaS',
+      accent: 'bg-[#DDF4E8] text-[#1E9E63]',
+    },
+    {
+      title: 'Swiggy Admin Governance',
+      description: 'Review complaint evidence, AI triage signals, verification records, and audit trails.',
+      to: '/admin',
+      icon: Shield,
+      badge: 'Governance',
+      accent: 'bg-[#DCEEFF] text-[#0F2F28]',
+    },
+    {
+      title: 'UI Design System',
+      description: 'Explore all reusable FoodTrust components, badges, tables, modals, and layouts.',
+      to: '/design-system',
+      icon: BarChart3,
+      badge: 'Layer 2',
+      accent: 'bg-gray-100 text-[#0F2F28]',
+    },
+  ]
 
   return (
-    <div className="min-h-screen bg-white text-[#0F2F28]">
-      <header className="border-b border-gray-100 bg-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FC8019] font-bold text-white">
-              FT
-            </div>
-            <div>
-              <span className="text-lg font-bold tracking-tight text-[#0F2F28]">FoodTrust</span>
-              <span className="ml-2 rounded-full bg-[#FFE9D6] px-2.5 py-0.5 text-xs font-medium text-[#FC8019]">
-                Swiggy Food for Thought 2.0
-              </span>
-            </div>
-          </div>
-          <nav className="flex items-center gap-4 text-sm font-medium">
-            <Link to="/" className="text-[#FC8019]">Home</Link>
-            <Link to="/status" className="text-gray-600 hover:text-[#0F2F28]">System Status</Link>
-          </nav>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-6xl px-6 py-14">
+    <StudentLayout>
+      <div className="space-y-8">
         <div className="rounded-3xl bg-[#DDF4E8] p-8 md:p-12">
           <p className="text-xs font-semibold uppercase tracking-wider text-[#1E9E63]">
-            Layer 1 — Project Foundation
+            Swiggy Food for Thought 2.0
           </p>
           <h1 className="mt-2 text-3xl font-bold tracking-tight text-[#0F2F28] md:text-5xl">
             Affordable food. Informed choices. Better standards.
           </h1>
-          <p className="mt-4 max-w-2xl text-base text-[#0F2F28]/80">
-            FoodTrust is a food-transparency and restaurant-improvement feature for college students
-            using Swiggy.
+          <p className="mt-3 max-w-2xl text-base text-[#0F2F28]/80">
+            Select a FoodTrust workspace below to preview the Student, Restaurant Partner, and Swiggy
+            Admin layouts.
           </p>
-
-          <div className="mt-8 grid gap-4 md:grid-cols-3">
-            <div className="rounded-2xl bg-white p-5 shadow-xs">
-              <div className="text-xs font-semibold uppercase text-[#FC8019]">Pillar 1</div>
-              <div className="mt-1 font-semibold text-[#0F2F28]">Verified Food Transparency</div>
-            </div>
-            <div className="rounded-2xl bg-white p-5 shadow-xs">
-              <div className="text-xs font-semibold uppercase text-[#1E9E63]">Pillar 2</div>
-              <div className="mt-1 font-semibold text-[#0F2F28]">AI Food Quality Intelligence</div>
-            </div>
-            <div className="rounded-2xl bg-white p-5 shadow-xs">
-              <div className="text-xs font-semibold uppercase text-[#0F2F28]">Pillar 3</div>
-              <div className="mt-1 font-semibold text-[#0F2F28]">Restaurant Improvement</div>
-            </div>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link to="/student">
+              <Button icon={ArrowRight}>Launch Student View</Button>
+            </Link>
+            <Link to="/design-system">
+              <Button variant="outline" icon={BookOpen}>
+                Inspect UI Design System
+              </Button>
+            </Link>
           </div>
         </div>
 
-        <div className="mt-8 rounded-2xl border border-gray-200 bg-white p-6">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <h2 className="text-lg font-semibold text-[#0F2F28]">Backend Health Check</h2>
-              <p className="text-sm text-gray-500">Endpoint: {API_BASE_URL}/api/health</p>
-            </div>
-            <span
-              className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                health.status === 'connected'
-                  ? 'bg-[#DDF4E8] text-[#1E9E63]'
-                  : health.status === 'checking'
-                    ? 'bg-[#DCEEFF] text-[#0F2F28]'
-                    : 'bg-[#FFE9D6] text-[#FC8019]'
-              }`}
-            >
-              {health.status === 'connected'
-                ? 'Backend Connected'
-                : health.status === 'checking'
-                  ? 'Checking...'
-                  : `Backend Offline (${health.error})`}
-            </span>
-          </div>
-          {health.data && (
-            <pre className="mt-4 overflow-x-auto rounded-xl bg-gray-50 p-4 text-xs text-gray-700">
-              {JSON.stringify(health.data, null, 2)}
-            </pre>
-          )}
+        <div className="grid gap-5 md:grid-cols-2">
+          {portals.map((portal) => {
+            const Icon = portal.icon
+            return (
+              <Link key={portal.to} to={portal.to} className="block">
+                <Card hover className="h-full">
+                  <CardHeader>
+                    <div className={`flex h-11 w-11 items-center justify-center rounded-xl ${portal.accent}`}>
+                      <Icon className="h-5 w-5" />
+                    </div>
+                    <span className="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-semibold text-gray-600">
+                      {portal.badge}
+                    </span>
+                  </CardHeader>
+                  <CardContent>
+                    <CardTitle>{portal.title}</CardTitle>
+                    <CardDescription className="mt-1.5">{portal.description}</CardDescription>
+                  </CardContent>
+                </Card>
+              </Link>
+            )
+          })}
         </div>
-      </main>
-    </div>
+      </div>
+    </StudentLayout>
   )
 }
 
-function StatusPage() {
+function WorkspacePlaceholder({ title, subtitle, status }) {
   return (
-    <div className="mx-auto max-w-4xl px-6 py-14">
-      <Link to="/" className="text-sm font-medium text-[#FC8019] hover:underline">
-        &larr; Back to Home
-      </Link>
-      <h1 className="mt-4 text-2xl font-bold text-[#0F2F28]">FoodTrust System Status</h1>
-      <p className="mt-2 text-sm text-gray-600">
-        React + Vite + Tailwind CSS + React Router foundation is active.
-      </p>
-    </div>
+    <Card>
+      <CardHeader>
+        <div>
+          <CardTitle>{title}</CardTitle>
+          <CardDescription>{subtitle}</CardDescription>
+        </div>
+        <StatusBadge status={status} />
+      </CardHeader>
+      <CardContent>
+        <p className="text-sm text-gray-600">
+          Layout and navigation shell ready. Full feature modules will be built in upcoming layers.
+        </p>
+      </CardContent>
+    </Card>
   )
 }
 
 export default function App() {
   return (
     <Routes>
-      <Route path="/" element={<HomePage />} />
-      <Route path="/status" element={<StatusPage />} />
+      <Route path="/" element={<RoleLandingPage />} />
+      <Route
+        path="/design-system"
+        element={
+          <StudentLayout>
+            <DesignSystemPage />
+          </StudentLayout>
+        }
+      />
+
+      <Route path="/student" element={<StudentLayout />}>
+        <Route
+          index
+          element={
+            <WorkspacePlaceholder
+              title="Student Restaurant Discovery"
+              subtitle="Layer 4 will implement affordable meal discovery, FoodTrust transparency panels, and complaint submission."
+              status="verified"
+            />
+          }
+        />
+        <Route
+          path="complaints"
+          element={
+            <WorkspacePlaceholder
+              title="Student Complaint Tracking"
+              subtitle="Track submitted food-quality complaints and resolution updates."
+              status="in_review"
+            />
+          }
+        />
+      </Route>
+
+      <Route path="/restaurant" element={<RestaurantLayout />}>
+        <Route
+          index
+          element={
+            <WorkspacePlaceholder
+              title="Restaurant Improvement Overview"
+              subtitle="Layer 7 will implement complaint analytics, recurring issue alerts, and corrective-action uploads."
+              status="verified"
+            />
+          }
+        />
+        <Route
+          path="complaints"
+          element={
+            <WorkspacePlaceholder
+              title="Restaurant Complaints"
+              subtitle="View and respond to customer quality reports."
+              status="pending"
+            />
+          }
+        />
+        <Route
+          path="alerts"
+          element={
+            <WorkspacePlaceholder
+              title="Recurring Issue Alerts"
+              subtitle="AI-detected recurring complaint patterns."
+              status="not_verified"
+            />
+          }
+        />
+        <Route
+          path="actions"
+          element={
+            <WorkspacePlaceholder
+              title="Corrective Actions"
+              subtitle="Submit corrective-action plans and evidence."
+              status="in_review"
+            />
+          }
+        />
+        <Route
+          path="trends"
+          element={
+            <WorkspacePlaceholder
+              title="Improvement Trends"
+              subtitle="Track post-action complaint reduction."
+              status="resolved"
+            />
+          }
+        />
+      </Route>
+
+      <Route path="/admin" element={<AdminLayout />}>
+        <Route
+          index
+          element={
+            <WorkspacePlaceholder
+              title="Admin Complaint Review Queue"
+              subtitle="Layer 8 will implement evidence-first human review, AI triage inspection, and audit history."
+              status="in_review"
+            />
+          }
+        />
+        <Route
+          path="verifications"
+          element={
+            <WorkspacePlaceholder
+              title="Verification Records"
+              subtitle="Manage FSSAI licence & official hygiene rating records."
+              status="verified"
+            />
+          }
+        />
+        <Route
+          path="corrective-actions"
+          element={
+            <WorkspacePlaceholder
+              title="Corrective-Action Reviews"
+              subtitle="Approve or reject partner corrective-action evidence."
+              status="pending"
+            />
+          }
+        />
+        <Route
+          path="audit"
+          element={
+            <WorkspacePlaceholder
+              title="Audit History"
+              subtitle="Immutable log of reviewer decisions."
+              status="resolved"
+            />
+          }
+        />
+        <Route
+          path="analytics"
+          element={
+            <WorkspacePlaceholder
+              title="Pilot & Business Impact Analytics"
+              subtitle="Layer 10 will implement campus pilot metrics and business case KPIs."
+              status="in_review"
+            />
+          }
+        />
+        <Route
+          path="mcp"
+          element={
+            <WorkspacePlaceholder
+              title="Swiggy MCP Integration"
+              subtitle="Layer 9 will integrate available Swiggy MCP capabilities."
+              status="unable_to_verify"
+            />
+          }
+        />
+      </Route>
+
+      <Route
+        path="/research"
+        element={
+          <StudentLayout>
+            <WorkspacePlaceholder
+              title="Campus Research & Validation"
+              subtitle="Layer 3 will implement the student survey, interview guide, and research dashboard."
+              status="in_review"
+            />
+          </StudentLayout>
+        }
+      />
     </Routes>
   )
 }
