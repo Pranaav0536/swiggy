@@ -4,6 +4,7 @@ import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Stat
 import { AdminLayout, RestaurantLayout, StudentLayout } from './layouts'
 import { DesignSystemPage } from './pages/DesignSystemPage'
 import { ResearchPage } from './pages/ResearchPage'
+import { RestaurantDashboardPage } from './pages/RestaurantDashboardPage'
 import { StudentComplaintsPage } from './pages/StudentComplaintsPage'
 import { StudentDiscoverPage } from './pages/StudentDiscoverPage'
 import { StudentRestaurantDetailPage } from './pages/StudentRestaurantDetailPage'
@@ -137,56 +138,11 @@ export default function App() {
       </Route>
 
       <Route path="/restaurant" element={<RestaurantLayout />}>
-        <Route
-          index
-          element={
-            <WorkspacePlaceholder
-              title="Restaurant Improvement Overview"
-              subtitle="Layer 7 will implement complaint analytics, recurring issue alerts, and corrective-action uploads."
-              status="verified"
-            />
-          }
-        />
-        <Route
-          path="complaints"
-          element={
-            <WorkspacePlaceholder
-              title="Restaurant Complaints"
-              subtitle="View and respond to customer quality reports."
-              status="pending"
-            />
-          }
-        />
-        <Route
-          path="alerts"
-          element={
-            <WorkspacePlaceholder
-              title="Recurring Issue Alerts"
-              subtitle="AI-detected recurring complaint patterns."
-              status="not_verified"
-            />
-          }
-        />
-        <Route
-          path="actions"
-          element={
-            <WorkspacePlaceholder
-              title="Corrective Actions"
-              subtitle="Submit corrective-action plans and evidence."
-              status="in_review"
-            />
-          }
-        />
-        <Route
-          path="trends"
-          element={
-            <WorkspacePlaceholder
-              title="Improvement Trends"
-              subtitle="Track post-action complaint reduction."
-              status="resolved"
-            />
-          }
-        />
+        <Route index element={<RestaurantDashboardPage section="overview" />} />
+        <Route path="complaints" element={<RestaurantDashboardPage section="complaints" />} />
+        <Route path="alerts" element={<RestaurantDashboardPage section="alerts" />} />
+        <Route path="actions" element={<RestaurantDashboardPage section="actions" />} />
+        <Route path="trends" element={<RestaurantDashboardPage section="trends" />} />
       </Route>
 
       <Route path="/admin" element={<AdminLayout />}>

@@ -71,3 +71,38 @@ export async function submitComplaintForm({ restaurantId, orderId, category, des
     body: formData,
   })
 }
+
+export async function fetchRecurringAlerts(restaurantId = '') {
+  const qs = restaurantId ? `?restaurant_id=${encodeURIComponent(restaurantId)}` : ''
+  return apiFetch(`/complaints/analytics/recurring${qs}`)
+}
+
+export async function postComplaintResponse(complaintId, message) {
+  return apiFetch(`/complaints/${complaintId}/responses`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message }),
+  })
+}
+
+export async function fetchCorrectiveActions() {
+  return apiFetch('/corrective-actions')
+}
+
+export async function submitCorrectiveAction({
+  issueSummary,
+  actionTaken,
+  evidenceFileName,
+  complaintId = null,
+}) {
+  return apiFetch('/corrective-actions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      complaint_id: complaintId,
+      issue_summary: issueSummary,
+      action_taken: actionTaken,
+      evidence_file_name: evidenceFileName || null,
+    }),
+  })
+}
