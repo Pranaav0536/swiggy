@@ -2,6 +2,7 @@ import { ArrowRight, BarChart3, BookOpen, Shield, ShieldCheck, Store } from 'luc
 import { Link, Route, Routes } from 'react-router-dom'
 import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, StatusBadge } from './components/ui'
 import { AdminLayout, RestaurantLayout, StudentLayout } from './layouts'
+import { AdminDashboardPage } from './pages/AdminDashboardPage'
 import { DesignSystemPage } from './pages/DesignSystemPage'
 import { ResearchPage } from './pages/ResearchPage'
 import { RestaurantDashboardPage } from './pages/RestaurantDashboardPage'
@@ -146,46 +147,13 @@ export default function App() {
       </Route>
 
       <Route path="/admin" element={<AdminLayout />}>
-        <Route
-          index
-          element={
-            <WorkspacePlaceholder
-              title="Admin Complaint Review Queue"
-              subtitle="Layer 8 will implement evidence-first human review, AI triage inspection, and audit history."
-              status="in_review"
-            />
-          }
-        />
-        <Route
-          path="verifications"
-          element={
-            <WorkspacePlaceholder
-              title="Verification Records"
-              subtitle="Manage FSSAI licence & official hygiene rating records."
-              status="verified"
-            />
-          }
-        />
+        <Route index element={<AdminDashboardPage section="queue" />} />
+        <Route path="verifications" element={<AdminDashboardPage section="verifications" />} />
         <Route
           path="corrective-actions"
-          element={
-            <WorkspacePlaceholder
-              title="Corrective-Action Reviews"
-              subtitle="Approve or reject partner corrective-action evidence."
-              status="pending"
-            />
-          }
+          element={<AdminDashboardPage section="corrective-actions" />}
         />
-        <Route
-          path="audit"
-          element={
-            <WorkspacePlaceholder
-              title="Audit History"
-              subtitle="Immutable log of reviewer decisions."
-              status="resolved"
-            />
-          }
-        />
+        <Route path="audit" element={<AdminDashboardPage section="audit" />} />
         <Route
           path="analytics"
           element={

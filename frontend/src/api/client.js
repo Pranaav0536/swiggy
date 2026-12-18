@@ -106,3 +106,31 @@ export async function submitCorrectiveAction({
     }),
   })
 }
+
+export async function fetchAdminReviews() {
+  return apiFetch('/admin/reviews')
+}
+
+export async function submitComplaintReview(complaintCode, { decision, notes, newStatus }) {
+  return apiFetch(`/admin/complaints/${complaintCode}/review`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      decision,
+      notes,
+      new_status: newStatus || null,
+    }),
+  })
+}
+
+export async function submitCorrectiveActionReview(actionCode, { decision, notes, newStatus }) {
+  return apiFetch(`/admin/corrective-actions/${actionCode}/review`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      decision,
+      notes,
+      new_status: newStatus,
+    }),
+  })
+}
